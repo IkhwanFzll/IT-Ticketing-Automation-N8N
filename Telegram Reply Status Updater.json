@@ -36,17 +36,16 @@
           "conditions": [
             {
               "id": "22db1ac3-8c82-4174-9332-63c5cac2ca21",
-              "leftValue": "={{ $json.message.reply_to_message.text }}",
-              "rightValue": "",
+              "leftValue": "={{ $json.message?.reply_to_message?.text || \"\" }}",
+              "rightValue": "TKT-\\d+",
               "operator": {
                 "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
+                "operation": "regex"
               }
             },
             {
               "id": "3545c088-2c4a-4786-8f85-3f67f9b967b3",
-              "leftValue": "={{ $json.message.text.toLowerCase() }}",
+              "leftValue": "={{ ($json.message?.text || \"\").toLowerCase() }}",
               "rightValue": "yes",
               "operator": {
                 "type": "string",
@@ -288,7 +287,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "a4be1abd-289b-45a5-8611-b98d448607ab",
+  "versionId": "111b2a53-2011-4044-a370-ebc0c864b9d0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "704ece5f6a84377ef88256cb6a7b068e989ffacb5c6341edf6d0f9d9d2450b44"
