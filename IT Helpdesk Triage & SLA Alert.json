@@ -1,0 +1,724 @@
+{
+  "name": "IT Helpdesk Triage & SLA Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Form Laporan Kendala IT",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nama Pelapor"
+            },
+            {
+              "fieldLabel": "Keluhan",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -864,
+        -208
+      ],
+      "id": "0dda8e40-695e-4589-9076-68c1bb1fdc07",
+      "name": "Triger : Form Laporan IT",
+      "webhookId": "bca967d7-7132-4f98-8c32-0cc21a38754d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analisis keluhan IT berikut dan tentukan Kategori (pilih salah satu: Network, Hardware, Software, Access, Server) serta Prioritas (pilih salah satu: Urgent, High, Medium, Low).\n\nBalas dengan contoh format {\"kategori\": \"Server\", \"prioritas\": \"High\"}\n\nKeluhan : {{ $json.Keluhan }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -656,
+        -288
+      ],
+      "id": "c06fd01e-576c-45f6-9028-d84ba15fded9",
+      "name": "AI Triage: Klasifikasi Urgensi",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        -80
+      ],
+      "id": "420086ad-3da4-4e97-8794-b7967f020274",
+      "name": "Model: Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SqVEXNXuxyQBKgYT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"kategori\": \"Server\", \"prioritas\": \"Urgent\"}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        -80
+      ],
+      "id": "1b1f4df0-396a-41a8-b7fa-a457a04904e6",
+      "name": "Parser: Format JSON Tiket"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg",
+          "mode": "list",
+          "cachedResultName": "IT Ticketing Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "=TKT-{{ $now.toFormat('HHmmss') }}",
+            "Tanggal": "={{ $('Triger : Form Laporan IT').item.json.submittedAt }}",
+            "Pelapor": "={{ $('Triger : Form Laporan IT').item.json['Nama Pelapor'] }}",
+            "Keluhan": "={{ $('Triger : Form Laporan IT').item.json.Keluhan }}",
+            "Kategori": "={{ $json.output.kategori }}",
+            "Prioritas": "={{ $json.output.prioritas }}",
+            "Status": "Open"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pelapor",
+              "displayName": "Pelapor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keluhan",
+              "displayName": "Keluhan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori",
+              "displayName": "Kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioritas",
+              "displayName": "Prioritas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        -208
+      ],
+      "id": "1ac328f8-0503-46e9-9aca-29843043e8b6",
+      "name": "DB: Simpan Tiket Baru",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sZr9XqE8jgHpQAVK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8318803e-d353-4c92-b80a-7dcffa671da6",
+              "leftValue": "={{ $json.Prioritas }}",
+              "rightValue": "Urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "67baf346-4abc-4c55-b6fa-f7fcaa22aee3",
+              "leftValue": "={{ $json.Prioritas }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -96,
+        -208
+      ],
+      "id": "e2d49330-8318-44eb-85c2-4974082f8590",
+      "name": "Filter IF : High / Urgent?"
+    },
+    {
+      "parameters": {
+        "chatId": "9051886233",
+        "text": "=Tiket masuk ID : {{ $json['Ticket ID'] }}\nKeluhan : {{ $json.Keluhan }}\n{{$json.Prioritas==='Urgent'?'🔴':'🟠'}} Prioritas : *{{ $json.Prioritas }}*\n\nBalas \"Yes\" jika sudah dicheck\n\n",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        -224
+      ],
+      "id": "559bf621-6d23-43af-a081-af4d2b589a94",
+      "name": "Notif message : Tiket Baru",
+      "webhookId": "0142fd23-2ecd-4df2-ab50-f032827164e2",
+      "credentials": {
+        "telegramApi": {
+          "id": "XuGQbFWd590ZJkSh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        -224
+      ],
+      "id": "7336e6ab-b11b-46f1-a21e-db7824e62d62",
+      "name": "Timer SLA 1 (30s Demo / 15m Prod)",
+      "webhookId": "595292eb-aaa8-47ee-ba52-aaa1d8255083"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg",
+          "mode": "list",
+          "cachedResultName": "IT Ticketing Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Ticket ID",
+              "lookupValue": "={{ $('DB: Simpan Tiket Baru').item.json['Ticket ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        -224
+      ],
+      "id": "32d74bef-849a-49b1-ab19-1c8350972745",
+      "name": "DB: Cek Status Tiket (Tahap 1)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sZr9XqE8jgHpQAVK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b7a15591-844c-4333-8416-87289d60e9d0",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -224
+      ],
+      "id": "864dbab0-6381-4037-ba7c-cd05c147895e",
+      "name": "Cek IF : Masih Open? (Tahap 1)"
+    },
+    {
+      "parameters": {
+        "chatId": "=9051886233\n",
+        "text": "=REMINDER 15 MENIT: Tiket {{ $json['Ticket ID'] }} ({{ $json.Keluhan }}) belum diproses. \n\nSegera balas \"Yes\" jika sudah ditangani!\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -304
+      ],
+      "id": "b811c706-62bc-40d3-9d4e-d1c703472da5",
+      "name": "Warning 1: Reminder Message",
+      "webhookId": "529c9887-f00c-4762-86ea-1686c036f8b3",
+      "credentials": {
+        "telegramApi": {
+          "id": "XuGQbFWd590ZJkSh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1088,
+        -304
+      ],
+      "id": "09f63bf5-11e7-415d-83ef-301e28deb923",
+      "name": "Timer SLA 2 (30s Demo / 30m Prod)",
+      "webhookId": "85faf27f-0900-4a5e-88c4-87470b3a55c0"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg",
+          "mode": "list",
+          "cachedResultName": "IT Ticketing Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Ticket ID",
+              "lookupValue": "={{ $('DB: Simpan Tiket Baru').item.json['Ticket ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        -304
+      ],
+      "id": "ffb91cdb-27d6-404f-88cb-f67a7056354e",
+      "name": "DB: Cek Status Tiket (Tahap 2)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sZr9XqE8jgHpQAVK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b7a15591-844c-4333-8416-87289d60e9d0",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1456,
+        -304
+      ],
+      "id": "525f2b13-c414-4c6f-953f-cb84f8bc2192",
+      "name": "Cek IF : Masih Open? (Tahap 2)"
+    },
+    {
+      "parameters": {
+        "chatId": "9051886233",
+        "text": "=ESKALASI SLA: Tiket {{ $json['Ticket ID'] }} ({{ $json.Keluhan }} - Prioritas {{ $json.Prioritas }}) belum ditangani melebihi batas SLA!\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1664,
+        -320
+      ],
+      "id": "65bf8866-ddd7-405f-b208-44ec68da9942",
+      "name": "Eskalasi Kritis: Lapor IT Manager",
+      "webhookId": "9fa2451c-5edf-427d-8b9e-06553c59ca0e",
+      "credentials": {
+        "telegramApi": {
+          "id": "XuGQbFWd590ZJkSh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1. Intake & AI Triage\n### Menerima keluhan dari Form IT, lalu Google Gemini mengklasifikasikan kategori & tingkat urgensi (JSON).\n",
+        "height": 480,
+        "width": 528,
+        "color": "#6FC5FB"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        -432
+      ],
+      "id": "c00fa08a-20ff-4d8b-b4bf-1b4960cc880a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Database & Filter Prioritas\n### Semua tiket dicatat ke Google Sheets. \n### Cabang False berarti tiket (Low/Medium) berhenti di sini agar tidak spam notifikasi.\n",
+        "height": 480,
+        "width": 384,
+        "color": "#6DF876"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -432
+      ],
+      "id": "bdb9079f-9a24-46fc-9f10-c17d1279dc92",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Notifikasi & Pemantauan SLA Tahap 1\n### Kirim alert ke grup IT. Jika setelah jeda status masih Open, kirim Reminder 1. \n\n### (Cabang False = Teknisi sudah respon) berhenti disini\n",
+        "height": 480,
+        "width": 720,
+        "color": "#F0FF7A"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -432
+      ],
+      "id": "b1204107-c28a-459c-8348-76b458784328",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Eskalasi Kritis (SLA Tahap 2)\n### Pengecekan terakhir. Jika tetap belum ada respon teknisi, kirim laporan eskalasi ke IT Manager.\n\n### Cabang False = Teknisi sudah respon setelah warning pertama \n\n",
+        "height": 480,
+        "width": 1008,
+        "color": "#FF7070"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -432
+      ],
+      "id": "7312e2c7-fc15-4cb6-81af-884f1ac52f3c",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Triger : Form Laporan IT": {
+      "main": [
+        [
+          {
+            "node": "AI Triage: Klasifikasi Urgensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Triage: Klasifikasi Urgensi": {
+      "main": [
+        [
+          {
+            "node": "DB: Simpan Tiket Baru",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model: Google Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Triage: Klasifikasi Urgensi",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser: Format JSON Tiket": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Triage: Klasifikasi Urgensi",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Simpan Tiket Baru": {
+      "main": [
+        [
+          {
+            "node": "Filter IF : High / Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter IF : High / Urgent?": {
+      "main": [
+        [
+          {
+            "node": "Notif message : Tiket Baru",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notif message : Tiket Baru": {
+      "main": [
+        [
+          {
+            "node": "Timer SLA 1 (30s Demo / 15m Prod)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer SLA 1 (30s Demo / 15m Prod)": {
+      "main": [
+        [
+          {
+            "node": "DB: Cek Status Tiket (Tahap 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Cek Status Tiket (Tahap 1)": {
+      "main": [
+        [
+          {
+            "node": "Cek IF : Masih Open? (Tahap 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek IF : Masih Open? (Tahap 1)": {
+      "main": [
+        [
+          {
+            "node": "Warning 1: Reminder Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warning 1: Reminder Message": {
+      "main": [
+        [
+          {
+            "node": "Timer SLA 2 (30s Demo / 30m Prod)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer SLA 2 (30s Demo / 30m Prod)": {
+      "main": [
+        [
+          {
+            "node": "DB: Cek Status Tiket (Tahap 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek IF : Masih Open? (Tahap 2)": {
+      "main": [
+        [
+          {
+            "node": "Eskalasi Kritis: Lapor IT Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Cek Status Tiket (Tahap 2)": {
+      "main": [
+        [
+          {
+            "node": "Cek IF : Masih Open? (Tahap 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "47c24381-7db4-402d-8120-0cdbc33a66ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "704ece5f6a84377ef88256cb6a7b068e989ffacb5c6341edf6d0f9d9d2450b44"
+  },
+  "nodeGroups": [],
+  "id": "U3lBnDkZn76VhcdI",
+  "tags": []
+}

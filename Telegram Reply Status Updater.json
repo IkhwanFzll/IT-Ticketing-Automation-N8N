@@ -1,0 +1,299 @@
+{
+  "name": "Telegram Reply Status Updater",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -400,
+        -128
+      ],
+      "id": "800d182b-9a48-4173-a351-bde7ddf30602",
+      "name": "Trigger: Balasan Teknisi (Telegram)",
+      "webhookId": "c7b66fca-6aa2-4668-9027-03f12cae4895",
+      "credentials": {
+        "telegramApi": {
+          "id": "XuGQbFWd590ZJkSh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "22db1ac3-8c82-4174-9332-63c5cac2ca21",
+              "leftValue": "={{ $json.message.reply_to_message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3545c088-2c4a-4786-8f85-3f67f9b967b3",
+              "leftValue": "={{ $json.message.text.toLowerCase() }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "6e8111c9-dbfe-4e21-b3c2-162f4080e1c6",
+      "name": "Filter IF : Format Balasan Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg",
+          "mode": "list",
+          "cachedResultName": "IT Ticketing Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.message.reply_to_message.text.match(/TKT-\\d+/)[0] }}",
+            "Status": "In Progress"
+          },
+          "matchingColumns": [
+            "Ticket ID"
+          ],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pelapor",
+              "displayName": "Pelapor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keluhan",
+              "displayName": "Keluhan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori",
+              "displayName": "Kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioritas",
+              "displayName": "Prioritas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -144
+      ],
+      "id": "4ff5d065-e78e-49c0-bc21-990989c3e227",
+      "name": "DB: Update Status In Progress",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sZr9XqE8jgHpQAVK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Trigger: Balasan Teknisi (Telegram)').item.json.message.chat.id }}\n\n",
+        "text": "=Status tiket {{ $json['Ticket ID'] }} berhasil diubah menjadi In Progress. Eskalasi dibatalkan.\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -144
+      ],
+      "id": "c9587d7f-2d55-4e6c-88ec-86908d9ceb21",
+      "name": "Konfirmasi: Tiket Diambil Teknisi",
+      "webhookId": "01fdd084-20b6-4a91-976d-67af5c1e22c7",
+      "credentials": {
+        "telegramApi": {
+          "id": "XuGQbFWd590ZJkSh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1. ChatOps Listener & Validasi Balasan\n### Menangkap pesan balasan teknisi di Telegram dan memvalidasi kata kunci (\"Yes\") serta nomor Ticket ID.\nCabang False berarti pesan obrolan biasa / format tidak valid (berhenti di sini agar tidak memproses chat acak). Harus dalam bentuk REPLY\n",
+        "height": 400,
+        "width": 496,
+        "color": "#66CCFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -304
+      ],
+      "id": "3ee47124-07dc-4e13-83f5-134c6e82c7bb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Update Status & Konfirmasi Real-Time\n### Mengubah status tiket di Google Sheets menjadi \"In Progress\" (menghentikan timer eskalasi SLA di Workflow 1) lalu mengirim balasan konfirmasi ke grup IT.\n",
+        "height": 400,
+        "width": 480,
+        "color": "#6BFF7C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -304
+      ],
+      "id": "6f14ae98-9371-47b5-b90f-0b41fec0d35e",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger: Balasan Teknisi (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Filter IF : Format Balasan Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter IF : Format Balasan Valid?": {
+      "main": [
+        [
+          {
+            "node": "DB: Update Status In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Update Status In Progress": {
+      "main": [
+        [
+          {
+            "node": "Konfirmasi: Tiket Diambil Teknisi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a4be1abd-289b-45a5-8611-b98d448607ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "704ece5f6a84377ef88256cb6a7b068e989ffacb5c6341edf6d0f9d9d2450b44"
+  },
+  "nodeGroups": [],
+  "id": "xrSTlh592RKndAU4",
+  "tags": []
+}
