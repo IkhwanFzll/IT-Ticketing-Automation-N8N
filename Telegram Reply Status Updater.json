@@ -71,17 +71,17 @@
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "value": "1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg",
+          "value": "YOUR_SPREADSHEET_ID",
           "mode": "list",
           "cachedResultName": "IT Ticketing Log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SWug5-7ToU6qr5nzsTm1ASIQADof-dLxNWh5nfYNwvg/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
