@@ -19,12 +19,16 @@ a 75-second walkthrough from form submission to ticket logging, Telegram alert, 
 
 ### Workflow 1: Intake, AI Triage & Multi-Tier SLA Escalation
 
+<img width="100%" alt="workflow-1" src="https://github.com/user-attachments/assets/8d26e10c-7c1d-4557-ac40-75c0263bc3c8" />
+
 1. **Intake & AI Triage:** Receives IT issue submissions via Form Trigger and uses Google Gemini AI (structured JSON output) to classify the issue category and urgency level (`Low`, `Medium`, `High`, `Urgent`).
 2. **Database Logging & Priority Filter:** Appends every ticket to Google Sheets, then filters out `Low`/`Medium` tickets so they are logged only and do not trigger notifications.
 3. **SLA Monitoring (Tier 1, 15 min):** Sends an instant alert to the IT Support Telegram group for `High`/`Urgent` tickets. After a 15-minute wait timer, it checks Google Sheets; if the status is still `Open`, it sends Warning 1 (reminder) to the group.
 4. **Critical Escalation (Tier 2, 30 min):** Runs a second wait timer. If no technician has responded after 30 minutes in total, it escalates a critical report directly to the IT Manager.
 
 ### Workflow 2: Two-Way ChatOps Listener & Real-Time Update
+
+<img width="100%" alt="workflow-2" src="https://github.com/user-attachments/assets/803f00c9-5cd0-4bf9-b0f2-7ed0740dda0c" />
 
 1. **ChatOps Listener & Validation:** Listens for incoming messages in the IT Telegram group and validates that the message is a direct reply containing the confirmation keyword (`"Yes"`) and a valid Ticket ID.
 2. **Database Update & Confirmation:** Updates the ticket status in Google Sheets from `Open` to `In Progress` (the SLA checks in Workflow 1 read this status, so the escalation stops) and sends a confirmation message back to the Telegram group.
