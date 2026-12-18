@@ -4,7 +4,7 @@ An end-to-end IT Helpdesk automation workflow built with **n8n**, **Google Gemin
 
 ## System Demo
 
-https://github.com/user-attachments/assets/7bc46847-c66f-4273-8d9f-7ca3999fc4f4
+https://github.com/user-attachments/assets/5b9fe22d-0c58-4240-a723-66d0a79c03e6
 
 ---
 
