@@ -1,6 +1,9 @@
 # Automated IT Ticketing & SLA Escalation System (n8n + Gemini AI)
 
 An end-to-end IT Helpdesk automation workflow built with **n8n**, **Google Gemini AI**, **Google Sheets**, and **Telegram API**. This system automates ticket classification, enforces multi-tier Service Level Agreement (SLA) escalations, and enables two-way ChatOps status updates directly from Telegram.
+## Demo Sistem
+
+https://github.com/user-attachments/assets/7bc46847-c66f-4273-8d9f-7ca3999fc4f4
 
 ---
 
